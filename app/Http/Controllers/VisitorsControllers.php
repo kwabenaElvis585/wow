@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Visitors;
+use Illuminate\Support\Facades\Response;
 
 class VisitorsControllers extends Controller
 {
@@ -72,6 +73,77 @@ class VisitorsControllers extends Controller
             'monthlyCounts' => $monthlyCounts,
         ]);
     }
+
+    public function csv()
+    {
+        $user = auth()->user();
+        if (!$user) {
+            return redirect()->route('login');
+        }
+
+        $visitors = Visitors::where('user_id', $user->id)->get();
+
+        // Group by week (Sunday to Saturday)
+        $daily = collect();
+        foreach ($visitors as $visitor) {
+            $date = \Carbon\Carbon::parse($visitor->timestamp);
+            $weekStart = $date->copy()->startOfWeek(0); // 0 = Sunday
+            $weekEnd = $weekStart->copy()->endOfWeek(6); // 6 = Saturday
+            $label = $weekStart->format('M d') . ' - ' . $weekEnd->format('M d');
+            if (!$daily->has($label)) {
+                $daily[$label] = 0;
+            }
+            $daily[$label]++;
+            $daily->put($label, $daily->get($label) + 1);
+        }
+
+        // Group by week in the month
+        $weekly = $visitors->groupBy(function($item) {
+            $date = \Carbon\Carbon::parse($item->timestamp);
+            $weekOfMonth = intval(ceil($date->day / 7));
+            $suffix = ['1st','2nd','3rd','4th','5th'];
+            $weekLabel = $suffix[$weekOfMonth-1] ?? ($weekOfMonth.'th');
+            return $weekLabel . ' week of ' . $date->format('M Y');
+        });
+
+        // Group by month
+        $monthly = $visitors->groupBy(function($item) {
+            return \Carbon\Carbon::parse($item->timestamp)->format('F Y');
+        });
+
+        $fileName = 'visitor_analytics.csv';
+        $headers = [
+            "Content-type"        => "text/csv",
+            "Content-Disposition" => "attachment; filename=$fileName",
+            "Pragma"              => "no-cache",
+            "Cache-Control"       => "must-revalidate, post-check=0, pre-check=0",
+            "Expires"             => "0"
+        ];
+
+        $callback = function() use ($daily, $weekly, $monthly) {
+            $file = fopen('php://output', 'w');
+
+            // Add data to CSV
+            $this->addSectionToCsv($file, 'Weekly Visitors (Sunday-Saturday)', ['Period', 'Visitors'], $daily->map(fn($count, $label) => [$label, $count]));
+            $this->addSectionToCsv($file, 'Week-in-Month Visitors', ['Period', 'Visitors'], $weekly->map(fn($items, $label) => [$label, $items->count()]));
+            $this->addSectionToCsv($file, 'Monthly Visitors', ['Month', 'Visitors'], $monthly->map(fn($items, $label) => [$label, $items->count()]));
+
+            fclose($file);
+        };
+
+        return Response::stream($callback, 200, $headers);
+    }
+
+    private function addSectionToCsv($file, $sectionTitle, $headers, $data)
+    {
+        fputcsv($file, [$sectionTitle]);
+        fputcsv($file, $headers);
+        foreach ($data as $row) {
+            fputcsv($file, $row);
+        }
+        fputcsv($file, []); // Add a blank line for spacing
+    }
+    
     public function dailyViews(){
         //display all visitors on daily bases from sunday to monday
     }
@@ -95,6 +167,4 @@ class VisitorsControllers extends Controller
         // $visitors is now a collection grouped by month name and year
         //return view('templates.site.visitor_monthly', ['visitorsByMonth' => $visitors]);
     }
-
-    public function csv(){}
 }

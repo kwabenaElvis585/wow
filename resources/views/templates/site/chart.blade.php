@@ -1,7 +1,12 @@
 @include('templates.site.dashboard_layout.header')
 
 <div class="container mt-5">
-    <h2>Visitor Analytics</h2>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Visitor Analytics</h2>
+        <a href="{{ route('visitors.csv') }}" class="btn btn-primary">
+            <i class="fas fa-download me-2"></i>Export to CSV
+        </a>
+    </div>
     <div class="row">
         <div class="col-md-4">
             <h5>Weekly (Sunday-Saturday) Visitors (Bar)</h5>
