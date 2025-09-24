@@ -93,7 +93,6 @@ class VisitorsControllers extends Controller
             if (!$daily->has($label)) {
                 $daily[$label] = 0;
             }
-            $daily[$label]++;
             $daily->put($label, $daily->get($label) + 1);
         }
 
