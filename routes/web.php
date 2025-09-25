@@ -35,6 +35,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [Pages::class, 'dashboard'])->name('dashboard');
     Route::get('/versionhistory', [Pages::class, 'versionhistory'])->name('versionhistory');
     Route::post('/customize-page', [CustomizePages::class, 'create'])->name('customize-page.create');
+    Route::post('/logo', [Pages::class, 'logo'])->name('logo');
     Route::post('/logout', function (\Illuminate\Http\Request $request) {
         Auth::logout();
         $request->session()->invalidate();

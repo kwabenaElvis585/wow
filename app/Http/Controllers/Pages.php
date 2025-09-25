@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Log;
 use App\Models\UserInfo;
 use App\Models\ClientPageSections;
 use App\Models\OLDChangesLog;
+use App\Models\Logo;
 use App\Models\RecentChangesLog;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
@@ -150,6 +151,34 @@ class Pages extends Controller
         ])->withInput();
     }
 
+    public function logo(Request $request)
+    {
+        $request->validate([
+            'image' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+        ]);
+
+        // Upload the file and get the filename
+        $imageName = $this->uploadLogo($request);
+
+        $logo = Logo::create([
+            'file_name' => $imageName,
+            'user_id' => auth()->id(),
+        ]);
+
+        return redirect()->back()->with('success', 'Logo uploaded successfully!');
+    }
+
+    // Add this helper method for logo upload
+    public function uploadLogo(Request $request)
+    {
+        if ($request->hasFile('image')) {
+            $image = $request->file('image');
+            $imageName = time().'.'.$image->getClientOriginalExtension();
+            $image->move(public_path('uploads'), $imageName);
+            return $imageName;
+        }
+        return null;
+    }
     public function trackViews(){
         
     }
