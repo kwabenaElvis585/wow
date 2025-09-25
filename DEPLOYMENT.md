@@ -126,8 +126,7 @@ This guide will help you deploy your Laravel CMS application to a production env
 ## 9. Post-Deployment
 - Test all major features (login, dashboard, uploads, analytics, etc.).
 - Monitor server resources and logs.
-- Set up monitoring and alerts for uptime and errors.
+touch- Set up monitoring and alerts for uptime and errors.
 
 ---
 
-*For more details, see the official Laravel deployment docs: https://laravel.com/docs/deployment*
