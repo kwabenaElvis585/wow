@@ -1,5 +1,4 @@
-            
-        </main>
+</main>
         <!-- Footer -->
         <footer class="bg-dark text-white pt-5 pb-4">
             <div class="container text-center text-md-start">
@@ -193,6 +192,74 @@ document.addEventListener('DOMContentLoaded', function () {
 </div>
 @endauth
 
+
+<!-- Logo Modal -->
+<div class="modal fade" id="logoModal" tabindex="-1" aria-labelledby="logoModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="logoModalLabel">Upload Logo</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row">
+          <div class="col-md-6 border-end">
+            <form id="logoUploadForm" action="{{ route('logo') }}" method="POST" enctype="multipart/form-data">
+              @csrf
+              <div class="mb-3">
+                <label for="logoImage" class="form-label">Select Logo Image</label>
+                <input class="form-control" type="file" id="logoImage" name="image" accept="image/*" required>
+              </div>
+              <button type="submit" class="btn btn-primary w-100">Upload</button>
+            </form>
+          </div>
+          <div class="col-md-6 d-flex flex-column align-items-center justify-content-center">
+            <h6>Logo Preview</h6>
+            @php
+              $logo = Auth::check() ? \App\Models\Logo::where('user_id', Auth::id())->latest()->first() : null;
+            @endphp
+            <div id="logoPreviewBox">
+              @if($logo && $logo->file_name)
+                <img src="{{ asset('uploads/' . $logo->file_name) }}" alt="Logo" class="img-fluid" style="max-height:120px;">
+              @else
+                <span class="text-muted">No logo uploaded yet.</span>
+              @endif
+            </div>
+            <img id="logoPreviewImg" src="#" alt="Preview" class="img-fluid mt-2 d-none" style="max-height:120px;"/>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Only allow modal for logged in users
+    @if(Auth::check())
+      document.querySelector('.navbar-brand').addEventListener('click', function(e) {
+        e.preventDefault();
+        var logoModal = new bootstrap.Modal(document.getElementById('logoModal'));
+        logoModal.show();
+      });
+    @endif
+    // Preview selected image before upload
+    var logoInput = document.getElementById('logoImage');
+    var previewImg = document.getElementById('logoPreviewImg');
+    if(logoInput) {
+      logoInput.addEventListener('change', function(e) {
+        if (this.files && this.files[0]) {
+          var reader = new FileReader();
+          reader.onload = function(e) {
+            previewImg.src = e.target.result;
+            previewImg.classList.remove('d-none');
+          }
+          reader.readAsDataURL(this.files[0]);
+        }
+      });
+    }
+  });
+</script>
 
             <script src="{{ asset('styles/bootstrap/dist/js/bootstrap.bundle.min.js') }}"></script>
 

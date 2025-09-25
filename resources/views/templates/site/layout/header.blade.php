@@ -59,9 +59,29 @@
         <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
             <div class="container">
                 <button class="btn btn-outline-light me-2" id="sidebarToggle"><i class="fas fa-bars"></i></button>
+                @php
+                    use App\Models\Logo;
+                    $logo = null;
+                    // For logged in user
+                    if(Auth::check()) {
+                        $logo = Logo::where('user_id', Auth::id())->latest()->first();
+                    } else {
+                        // For visitors, try to get logo by organization if on /client/{organization_url}
+                        $orgUrl = request()->segment(2);
+                        if(request()->is('client/*') && $orgUrl) {
+                            $userInfo = \App\Models\UserInfo::where('urls', $orgUrl)->first();
+                            if($userInfo) {
+                                $logo = Logo::where('user_id', $userInfo->user_id)->latest()->first();
+                            }
+                        }
+                    }
+                @endphp
                 <a class="navbar-brand" href="/">
-                    <!-- Add your logo here -->
-                    Your Logo
+                    @if($logo && $logo->file_name)
+                        <img src="{{ asset('uploads/' . $logo->file_name) }}" alt="Logo" style="max-height:40px;">
+                    @else
+                        <span>Your Logo</span>
+                    @endif
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
