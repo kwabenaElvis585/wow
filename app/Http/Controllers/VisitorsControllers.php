@@ -32,20 +32,15 @@ class VisitorsControllers extends Controller
             return redirect()->route('login');
         }
         $visitors = Visitors::where('user_id', $user->id)->get();
-        // Group by week (Sunday to Saturday)
-        $daily = collect();
-        $startOfWeek = null;
+        // Group by day of week (Sunday to Saturday)
+        $daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        $dailyCounts = array_fill(0, 7, 0);
         foreach ($visitors as $visitor) {
             $date = \Carbon\Carbon::parse($visitor->timestamp);
-            // Set start of week to Sunday
-            $weekStart = $date->copy()->startOfWeek(0); // 0 = Sunday
-            $weekEnd = $weekStart->copy()->endOfWeek(6); // 6 = Saturday
-            $label = $weekStart->format('M d') . ' - ' . $weekEnd->format('M d');
-            if (!$daily->has($label)) {
-                $daily[$label] = collect();
-            }
-            $daily[$label]->push($visitor);
+            $dayIndex = $date->dayOfWeek; // 0=Sunday, 6=Saturday
+            $dailyCounts[$dayIndex]++;
         }
+        $dailyLabels = $daysOfWeek;
         // Group by week in the month (e.g., '2nd week of Sep 2025')
         $weekly = $visitors->groupBy(function($item) {
             $date = \Carbon\Carbon::parse($item->timestamp);
@@ -58,8 +53,6 @@ class VisitorsControllers extends Controller
             return \Carbon\Carbon::parse($item->timestamp)->format('Y-m');
         });
         // Prepare counts for chart.js
-        $dailyLabels = $daily->keys();
-        $dailyCounts = $daily->map->count()->values();
         $weeklyLabels = $weekly->keys();
         $weeklyCounts = $weekly->map->count()->values();
         $monthlyLabels = $monthly->keys();

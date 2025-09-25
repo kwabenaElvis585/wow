@@ -78,12 +78,14 @@
                             <a class="nav-link" href="#">Contact</a>
                         </li>
                         @guest
-                            <li class="nav-item">
-                                <a class="nav-link" href="{{ route('login') }}">Login</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="{{ route('registration') }}">Register</a>
-                            </li>
+                            @if (!request()->is('client/*'))
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{{ route('login') }}">Login</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{{ route('registration') }}">Register</a>
+                                </li>
+                            @endif
                         @endguest
                         @auth
                             <li class="nav-item dropdown">

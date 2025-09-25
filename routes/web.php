@@ -33,7 +33,7 @@ Route::middleware('auth')->group(function () {
      Route::get('/visitors/chart', [VisitorsControllers::class, 'chartAnalysis'])->name('visitors.chart');
     Route::get('/visitors/export-csv', [VisitorsControllers::class, 'csv'])->name('visitors.csv');
     Route::get('/dashboard', [Pages::class, 'dashboard'])->name('dashboard');
-   
+    Route::get('/versionhistory', [Pages::class, 'versionhistory'])->name('versionhistory');
     Route::post('/customize-page', [CustomizePages::class, 'create'])->name('customize-page.create');
     Route::post('/logout', function (\Illuminate\Http\Request $request) {
         Auth::logout();

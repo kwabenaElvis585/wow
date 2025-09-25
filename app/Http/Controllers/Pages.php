@@ -11,6 +11,9 @@ use App\Models\User;
 use App\Models\ColorPalttes;
 use Illuminate\Support\Facades\Log;
 use App\Models\UserInfo;
+use App\Models\ClientPageSections;
+use App\Models\OLDChangesLog;
+use App\Models\RecentChangesLog;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -200,5 +203,35 @@ class Pages extends Controller
     public function dashboard()
     {
         return view('templates.site.dashboard', ['title' => 'Dashboard']);
+    }
+
+    public function versionhistory()
+    {
+        $user = auth()->user();
+        if (!$user) {
+            return redirect()->route('login');
+        }
+        // Get all client_page_sections for this user
+        $clientSections = ClientPageSections::where('user_id', $user->id)->get();
+        $versions = [];
+        foreach ($clientSections as $section) {
+            $versionKey = 'v.0.1.' . $section->id;
+            // Get all old and recent changes for this section
+            $oldLogs = OLDChangesLog::where('user_id', $user->id)
+                ->where('page_section_id', $section->page_section_id)
+                ->get();
+            $recentLogs = RecentChangesLog::where('user_id', $user->id)
+                ->where('page_section_id', $section->page_section_id)
+                ->get();
+            $versions[$versionKey] = [
+                'client_section' => $section,
+                'old_logs' => $oldLogs,
+                'recent_logs' => $recentLogs,
+            ];
+        }
+        return view('templates.site.versionhistory', [
+            'title' => 'Version History',
+            'versions' => $versions
+        ]);
     }
 }

@@ -75,8 +75,8 @@
             <a href="{{ route('visitors.chart') }}" class="list-group-item list-group-item-action bg-dark text-white">
                 <i class="fas fa-chart-bar me-2"></i>Site Analyitcs
             </a>
-            <a href="#" class="list-group-item list-group-item-action bg-dark text-white">
-                <i class="fas fa-cog me-2"></i>
+            <a href="{{ route('versionhistory') }}" class="list-group-item list-group-item-action bg-dark text-white">
+                <i class="fas fa-cog me-2"></i>Version History
             </a>
             <a href="/" class="list-group-item list-group-item-action bg-dark text-white">
                 <i class="fas fa-home me-2"></i>Back to Site

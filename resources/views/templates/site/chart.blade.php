@@ -9,11 +9,11 @@
     </div>
     <div class="row">
         <div class="col-md-4">
-            <h5>Weekly (Sunday-Saturday) Visitors (Bar)</h5>
+            <h5>Daily (Sunday-Saturday) Visitors (Bar)</h5>
             <canvas id="dailyBarChart"></canvas>
         </div>
         <div class="col-md-4">
-            <h5>Week-in-Month Visitors (Bar)</h5>
+            <h5>Week 1-5 in Month (Bar)</h5>
             <canvas id="weeklyBarChart"></canvas>
         </div>
         <div class="col-md-4">
@@ -23,11 +23,11 @@
     </div>
     <div class="row mt-4">
         <div class="col-md-4">
-            <h5>Weekly (Sunday-Saturday) Visitors (Pie)</h5>
+            <h5>Daily (Sunday-Saturday) Visitors (Pie)</h5>
             <canvas id="dailyPieChart"></canvas>
         </div>
         <div class="col-md-4">
-            <h5>Week-in-Month Visitors (Pie)</h5>
+            <h5>Week 1-5 in Month (Pie)</h5>
             <canvas id="weeklyPieChart"></canvas>
         </div>
         <div class="col-md-4">
@@ -40,13 +40,30 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
     // Data from controller
-    var dailyLabels = {!! json_encode($dailyLabels) !!};
-    var dailyCounts = {!! json_encode($dailyCounts) !!};
-    var weeklyLabels = {!! json_encode($weeklyLabels) !!}; // now week-in-month labels
-    var weeklyCounts = {!! json_encode($weeklyCounts) !!};
-    var monthlyRaw = {!! json_encode($monthlyCounts) !!};
+    // Daily (Sunday-Saturday) grouping
+    var weekDays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    var dailyCounts = Array(7).fill(0);
+    var backendDailyLabels = {!! json_encode($dailyLabels) !!};
+    var backendDailyCounts = {!! json_encode($dailyCounts) !!};
+    backendDailyLabels.forEach(function(label, idx) {
+        var dayIdx = weekDays.indexOf(label);
+        if (dayIdx !== -1) dailyCounts[dayIdx] = backendDailyCounts[idx];
+    });
+    var dailyLabels = weekDays;
 
-    // Always show months Jan to Dec
+    // Week 1-5 in month
+    var weeklyLabels = ['1st week', '2nd week', '3rd week', '4th week', '5th week'];
+    var weeklyCounts = [0, 0, 0, 0, 0];
+    var backendWeeklyLabels = {!! json_encode($weeklyLabels) !!};
+    var backendWeeklyCounts = {!! json_encode($weeklyCounts) !!};
+    backendWeeklyLabels.forEach(function(label, idx) {
+        var match = label.match(/^(\d)(?:st|nd|rd|th) week/);
+        if (match) {
+            var weekIdx = parseInt(match[1], 10) - 1;
+            if (weekIdx >= 0 && weekIdx < 5) weeklyCounts[weekIdx] = backendWeeklyCounts[idx];
+        }
+    });
+    var monthlyRaw = {!! json_encode($monthlyCounts) !!};
     var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     var monthlyLabels = months;
     var monthlyCounts = Array(12).fill(0);
@@ -87,10 +104,10 @@
             options: {responsive: true}
         });
     }
-    // Daily is still weekly (Sunday-Saturday) analysis
+    // Daily (Sunday-Saturday) analysis
     createBarChart(document.getElementById('dailyBarChart'), dailyLabels, dailyCounts);
     createPieChart(document.getElementById('dailyPieChart'), dailyLabels, dailyCounts);
-    // Week-in-month analysis
+    // Week 1-5 in month analysis
     createBarChart(document.getElementById('weeklyBarChart'), weeklyLabels, weeklyCounts);
     createPieChart(document.getElementById('weeklyPieChart'), weeklyLabels, weeklyCounts);
     // Monthly: always Jan to Dec
